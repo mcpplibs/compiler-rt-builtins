@@ -160,16 +160,18 @@ jobs:
           git clone --quiet --depth 1 --branch "$MCPP_SOURCE_REF" https://github.com/mcpp-community/mcpp.git "$src"
           rm -f "$src/.xlings.json"
           ( cd "$src" && mcpp build --release )
-          built=$(find "$src/target" -type f -name mcpp | head -1)
+          built="$src/target/release/mcpp"
+          [ -x "$built" ] || built=$(find "$src/target" -type f -perm -u+x -name mcpp | head -1)
           [ -n "$built" ] || { echo "::error::mcpp did not build"; exit 1; }
-          echo "$(cd "$(dirname "$built")" && pwd)" >> "$GITHUB_PATH"
+          echo "MCPP=$built" >> "$GITHUB_ENV"
+          echo "MCPP_DIR=$(cd "$(dirname "$built")" && pwd)" >> "$GITHUB_PATH"
       - name: Both rows build and define their wide routines
         run: |
           set -euo pipefail
           for pair in "x86_64-openkal:__mulxc3" "aarch64-openkal:__multf3"; do
             t="${pair%%:*}"; sym="${pair#*:}"
             rm -rf target
-            mcpp build --target "$t" || { echo "::error::$t does not build"; exit 1; }
+            "$MCPP" build --target "$t" || { echo "::error::$t does not build"; exit 1; }
             lib=$(find target/"$t" -name 'libcompiler-rt-builtins.a' | head -1)
             [ -n "$lib" ] || { echo "::error::$t produced no archive"; exit 1; }
             symbols=$(llvm-nm "$lib" 2>/dev/null || nm "$lib")
