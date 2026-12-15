@@ -161,7 +161,7 @@ jobs:
           rm -f "$src/.xlings.json"
           ( cd "$src" && mcpp build --release )
           built="$src/target/release/mcpp"
-          [ -x "$built" ] || built=$(find "$src/target" -type f -perm -u+x -name mcpp | head -1)
+          [ -x "$built" ] || built=$(find "$src/target" -type f -perm -u+x -path '*/bin/mcpp' | head -1)
           [ -n "$built" ] || { echo "::error::mcpp did not build"; exit 1; }
           echo "MCPP=$built" >> "$GITHUB_ENV"
       - name: Both rows build and define their wide routines
