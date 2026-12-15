@@ -164,7 +164,6 @@ jobs:
           [ -x "$built" ] || built=$(find "$src/target" -type f -perm -u+x -name mcpp | head -1)
           [ -n "$built" ] || { echo "::error::mcpp did not build"; exit 1; }
           echo "MCPP=$built" >> "$GITHUB_ENV"
-          echo "MCPP_DIR=$(cd "$(dirname "$built")" && pwd)" >> "$GITHUB_PATH"
       - name: Both rows build and define their wide routines
         run: |
           set -euo pipefail
